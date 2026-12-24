@@ -89,10 +89,13 @@ body.nofigs figure { display:none; }
   li.closed > ul.kids { display:flex; }
   body { background:#fff; }
 }
+
+.site-nav{display:flex;gap:12px;align-items:center;font-size:13px}.site-nav a{color:#bfdbfe;text-decoration:none}.site-nav button{margin-left:auto}#mode{display:inline-block}body.reader #viewport{height:auto;overflow:visible;cursor:auto}body.reader #canvas{width:100%;padding:12px;transform:none!important}body.reader .tree,body.reader ul.kids,body.reader li.n{display:block;width:100%;min-width:0}body.reader li.closed>ul.kids{display:none}body.reader li.n{padding:5px 0 5px 10px;border-left:2px solid #cbd5e1}body.reader li.n:before,body.reader li.n:after{display:none}body.reader .card{width:100%;max-width:none;white-space:normal;overflow-wrap:anywhere;padding:12px 32px 12px 12px}body.reader .lv0{font-size:17px;margin-bottom:12px}body.reader .lv1{border-radius:10px}body.reader .lv3,body.reader .lv4,body.reader .lv5,body.reader .lv6{font-size:15px;line-height:1.65}body.reader .sum{font-size:14px}body.reader .sub{font-size:12px}body.reader .tg{right:6px;top:14px;transform:none}body.reader .hint,body.reader #btnZoomOut,body.reader #btnZoomIn,body.reader #btnReset,body.reader #zval{display:none}body.reader figure{overflow-x:auto}body.reader .fig{min-width:520px}body.reader .card{scroll-margin-top:210px}body.reader .lv2{box-shadow:none}body.reader #canvas{max-width:1000px;margin:auto}
+@media(max-width:760px){header{padding:10px;position:sticky}.htitle{font-size:16px;white-space:normal}.hstats{font-size:11px;white-space:normal}.hrow{gap:6px;display:block}.tools{margin:8px 0 0;gap:6px}.btn{min-height:36px;padding:6px 9px}#q{width:calc(100% - 65px);font-size:16px;min-height:40px}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chip{white-space:nowrap;flex-shrink:0;min-height:34px}.hint{display:none}#btnPrint{display:none}#viewport{height:calc(100dvh - 220px)}body.reader #canvas{padding:8px}body.reader li.n{padding-left:5px}body.reader .card{padding-left:9px}body.reader .ttl{font-size:16px}body.reader .lv0{display:none}body.reader .tree>ul>li{border-left:0;padding-left:0}}
 </style>
 </head>
 <body>
-<header>
+<header><nav class="site-nav"><a href="index.html">课程导图</a><a href="reactions.html">人名反应</a><button class="btn" id="mode">切换阅读模式</button></nav>
   <div class="hrow">
     <span class="htitle">有机化学 · 结构、机理与合成 — 思维导图</span>
     <span class="hstats">30 章 · 64 篇笔记 · 3 条综合路线 · 1082 个节点 · 33 幅图解</span>
@@ -131,7 +134,7 @@ vp.addEventListener('wheel', e => {
 }, { passive: false });
 let drag = false, sx, sy, sl, st;
 vp.addEventListener('pointerdown', e => {
-  if (e.target.closest('.card')) return;
+  if (document.body.classList.contains('reader') || e.pointerType !== 'mouse' || e.target.closest('.card')) return;
   drag = true; sx = e.clientX; sy = e.clientY; sl = vp.scrollLeft; st = vp.scrollTop;
   vp.classList.add('drag');
 });
@@ -165,7 +168,7 @@ q.addEventListener('input', () => {
   if (!v) { qinfo.textContent = ''; return; }
   let n = 0, first = null;
   document.querySelectorAll('.card').forEach(c => {
-    if (c.textContent.includes(v)) {
+    if (c.textContent.toLowerCase().includes(v.toLowerCase())) {
       n++; c.classList.add('hit');
       let p = c.closest('li');
       while (p) { p.classList.remove('closed'); p = p.parentElement ? p.parentElement.closest('li') : null; }
@@ -179,6 +182,13 @@ document.getElementById('btnPrint').onclick = () => window.print();
 const hz = new URLSearchParams(location.hash.slice(1));
 if (hz.get('z')) setScale(parseFloat(hz.get('z')));
 if (hz.get('lv')) toLevel(parseInt(hz.get('lv'), 10));
+
+const mode=document.getElementById('mode');
+function reading(on){document.body.classList.toggle('reader',on);mode.textContent=on?'切换横向导图':'切换阅读模式';setScale(1);}
+reading(matchMedia('(max-width:760px)').matches);
+if(document.body.classList.contains('reader'))toLevel(1);
+mode.onclick=()=>reading(!document.body.classList.contains('reader'));
+document.querySelectorAll('figure').forEach(f=>f.addEventListener('click',e=>e.stopPropagation()));
 </script>
 </body>
 </html>
